@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investing</title>
+<style>
+  :root {
+    --bg: #F5F5F7;
+    --surface: #FFFFFF;
+    --surface-sunken: #F2F2F4;
+    --text: #1D1D1F;
+    --text-muted: #6E6E73;
+    --text-faint: #86868B;
+    --border: #D2D2D7;
+    --accent: #0071E3;
+    --accent-press: #005BB5;
+    --bubble-bot: #E9E9EB;
+    --bubble-bot-text: #1D1D1F;
+    --bubble-user: #0B84FF;
+    --bubble-user-text: #FFFFFF;
+    --online-dot: #34C759;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 20px 40px rgba(0, 0, 0, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-sunken: #131315;
+      --text: #F5F5F7;
+      --text-muted: #98989D;
+      --text-faint: #6E6E73;
+      --border: #38383A;
+      --accent: #2997FF;
+      --accent-press: #61ABFF;
+      --bubble-bot: #2C2C2E;
+      --bubble-bot-text: #F5F5F7;
+      --bubble-user: #2997FF;
+      --bubble-user-text: #FFFFFF;
+      --online-dot: #30D158;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #000000;
+    --surface: #1C1C1E;
+    --surface-sunken: #131315;
+    --text: #F5F5F7;
+    --text-muted: #98989D;
+    --text-faint: #6E6E73;
+    --border: #38383A;
+    --accent: #2997FF;
+    --accent-press: #61ABFF;
+    --bubble-bot: #2C2C2E;
+    --bubble-bot-text: #F5F5F7;
+    --bubble-user: #2997FF;
+    --bubble-user-text: #FFFFFF;
+    --online-dot: #30D158;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+
+  * { box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 20px 32px;
+  }
+
+  .page {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  header.hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .app-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 22%;
+    box-shadow: 0 6px 16px rgba(0, 64, 221, 0.28), 0 1px 2px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    font-size: clamp(24px, 6vw, 34px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.14;
+    margin: 0;
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.5;
+    max-width: 44ch;
+    margin: 0;
+  }
+
+  .topics {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .topic-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .topic-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    padding: 0 4px;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 2px 4px 8px;
+    margin: -2px -4px -8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 4px, black calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, transparent, black 4px, black calc(100% - 24px), transparent);
+  }
+
+  .chip-row::-webkit-scrollbar { display: none; }
+
+  .chip {
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 980px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .chip:active { transform: scale(0.97); }
+
+  .chip:focus-visible,
+  .send-btn:focus-visible,
+  .input-row input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .chat-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    border-radius: 22px 22px 0 0;
+  }
+
+  .avatar {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .avatar svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .avatar .dot {
+    position: absolute;
+    bottom: -1px;
+    right: -1px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--online-dot);
+    border: 2px solid var(--surface);
+  }
+
+  .chat-header .who {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .chat-header .name {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+
+  .chat-header .status {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px;
+    min-height: 120px;
+    background: var(--surface);
+  }
+
+  .msg {
+    display: flex;
+    max-width: 84%;
+  }
+
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+
+  .bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 15.5px;
+    line-height: 1.45;
+  }
+
+  .msg.bot .bubble {
+    background: var(--bubble-bot);
+    color: var(--bubble-bot-text);
+    border-bottom-left-radius: 5px;
+  }
+
+  .msg.user .bubble {
+    background: var(--bubble-user);
+    color: var(--bubble-user-text);
+    border-bottom-right-radius: 5px;
+  }
+
+  .bubble b { font-weight: 600; }
+
+  .msg.bot .bubble ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+
+  .msg.bot .bubble li { margin-bottom: 4px; }
+
+  .input-bar {
+    border-top: 1px solid var(--border);
+    padding: 10px 12px;
+    background: var(--surface-sunken);
+    border-radius: 0 0 22px 22px;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .input-row input {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 980px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-family: inherit;
+    min-width: 0;
+  }
+
+  .input-row input::placeholder { color: var(--text-faint); }
+
+  .send-btn {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+    padding: 0;
+  }
+
+  .send-btn:hover { background: var(--accent-press); }
+
+  .send-btn:disabled {
+    background: var(--border);
+    cursor: not-allowed;
+  }
+
+  .send-btn svg { width: 15px; height: 15px; }
+
+  footer.note {
+    color: var(--text-faint);
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+    max-width: 46ch;
+    margin: 22px 4px 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip, .send-btn { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="hero">
+    <svg class="app-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Investing">
+      <defs>
+        <linearGradient id="iconGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#5AC8FA"/>
+          <stop offset="100%" stop-color="#0040DD"/>
+        </linearGradient>
+      </defs>
+      <rect width="100" height="100" rx="22" fill="url(#iconGradient)"/>
+      <path d="M22 66 L40 50 L56 60 L80 26" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="80" cy="26" r="7" fill="#FFFFFF"/>
+    </svg>
+    <span class="eyebrow">Investing</span>
+    <h1>Pregúntame cómo sigo los mercados.</h1>
+    <p class="subtitle">Las webs, apps y la filosofía que uso para invertir — respondidas como lo haría yo. Escribe tu pregunta o elige un tema.</p>
+  </header>
+
+  <div class="topics">
+    <div class="topic-group">
+      <span class="topic-label">Herramientas</span>
+      <div class="chip-row" id="chipsHerramientas"></div>
+    </div>
+    <div class="topic-group">
+      <span class="topic-label">Cómo invierto</span>
+      <div class="chip-row" id="chipsFilosofia"></div>
+    </div>
+  </div>
+
+  <div class="chat-card">
+    <div class="chat-header">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M4 16.5L9.5 11.5L13.5 14.5L20 7" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="20" cy="7" r="1.9" fill="#FFFFFF"/>
+        </svg>
+        <span class="dot"></span>
+      </div>
+      <div class="who">
+        <span class="name">Investing</span>
+        <span class="status">Responde al instante</span>
+      </div>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="input-bar">
+      <form class="input-row" id="chatForm">
+        <input type="text" id="chatInput" placeholder="Pregúntame algo..." autocomplete="off" />
+        <button type="submit" class="send-btn" id="sendBtn" disabled aria-label="Enviar">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 19V5M12 5L5 12M12 5L19 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="note">
+    Esto no es asesoramiento financiero. Son las herramientas y el criterio que uso yo, no una recomendación de compra o venta — cada quien invierte bajo su propio criterio.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---- Base de preguntas frecuentes -------------------------------------
+  var FAQS = [
+    {
+      id: "overview",
+      group: "herramientas",
+      chip: "Cómo sigo el mercado",
+      keywords: ["que harias", "que haria", "como sigues el mercado", "como sigues los mercados", "como sigo los mercados", "que herramientas usas", "que usas para seguir", "seguir los mercados", "resumen completo", "todo tu proceso", "de donde sacas la informacion", "cual es tu proceso"],
+      answer: "Mi proceso resumido: leo noticias en <b>Expansión</b> e <b>Investing</b>, mi cartera y las cotizaciones en tiempo real las llevo en <b>Investing</b>, cada trimestre reviso <b>Dataroma</b> para ver qué compran los grandes inversores, y con <b>Finviz</b> le echo un vistazo rápido al mapa de calor de los índices. Para invertir uso <b>MyInvestor</b> (fondos) e <b>Interactive Brokers</b> (acciones). Pregúntame por cualquiera de estas y te doy el detalle."
+    },
+    {
+      id: "noticias",
+      group: "herramientas",
+      chip: "Noticias",
+      keywords: ["noticia", "noticias", "diario", "diarios", "periodico", "prensa", "expansion", "informarme", "actualidad"],
+      answer: "Para noticias uso <b>Expansión</b> e <b>Investing</b>. Combino ambas para tener cobertura de la actualidad española y del mercado más global."
+    },
+    {
+      id: "cotizacion",
+      group: "herramientas",
+      chip: "Cotización en directo",
+      keywords: ["accion", "acciones", "cotizar", "cotizacion", "cotizaciones", "tiempo real", "precio", "ticker", "a cuanto esta", "a cuanto cotiza"],
+      answer: "Para ver a cuánto cotizan mis acciones en tiempo real uso <b>Investing</b>."
+    },
+    {
+      id: "cartera",
+      group: "herramientas",
+      chip: "Mi cartera",
+      keywords: ["cartera", "portfolio", "ganar", "perder", "ganancia", "ganancias", "perdida", "perdidas", "rentabilidad", "cuanto gano", "cuanto pierdo", "resultado"],
+      answer: "Mi cartera la llevo en <b>Investing</b>: ahí veo cuánto gano o pierdo cada día y cada mes. La miro a diario, pero si a ti esto te genera ansiedad, mi consejo honesto es el contrario — invertir a largo plazo no necesita revisión diaria."
+    },
+    {
+      id: "dataroma",
+      group: "herramientas",
+      chip: "Qué compran los grandes",
+      keywords: ["dataroma", "grandes inversores", "buffett", "institucional", "13f", "que compran", "smart money", "gestores", "cobas", "magallanes", "horos", "azvalor", "fondos value"],
+      answer: "Uso <b>Dataroma</b> para ver qué compran (y venden) los grandes inversores cada trimestre. También sigo lo que hacen gestoras value que me gustan, como Cobas, Magallanes, Horos o azValor — me sirven de inspiración para buscar ideas, no las copio sin más."
+    },
+    {
+      id: "finviz",
+      group: "herramientas",
+      chip: "Mapa de mercado",
+      keywords: ["finviz", "finvez", "mapa", "mapa de calor", "heatmap", "indices", "de un vistazo", "pulso del mercado"],
+      answer: "Para ver de un vistazo cómo se mueven los índices uso <b>Finviz</b>: un mapa de calor por colores (verde sube, rojo baja) que te da el pulso del mercado en segundos."
+    },
+    {
+      id: "fondos",
+      group: "herramientas",
+      chip: "Fondos (MyInvestor)",
+      keywords: ["fondo", "fondos", "myinvestor", "invertir en fondos", "fondo indexado", "fondos indexados", "plan de pensiones"],
+      answer: "Para invertir en fondos uso <b>MyInvestor</b>. Ahí concentro la mayor parte de mi cartera: suelo tener entre 7 y 20 fondos según el capital disponible."
+    },
+    {
+      id: "broker",
+      group: "herramientas",
+      chip: "Broker de acciones",
+      keywords: ["broker", "comprar acciones", "interactive brokers", "comision", "comisiones", "mejor broker"],
+      answer: "Para comprar acciones, mi broker es <b>Interactive Brokers</b>. Es el que mejor me ha funcionado en comisiones y acceso a mercados internacionales."
+    },
+    {
+      id: "estilo",
+      group: "filosofia",
+      chip: "Value vs. indexado",
+      keywords: ["estilo", "filosofia", "value", "indexado", "growth", "dividendos", "como inviertes", "tipo de inversor"],
+      answer: "Combino <b>value</b> e <b>indexado</b>. Los fondos indexados me dan la base estable y diversificada; en la parte value (fondos y alguna acción) busco comprar barato, con fundamentales sólidos — la filosofía clásica de comprar cuando algo está infravalorado, no cuando está de moda."
+    },
+    {
+      id: "horizonte",
+      group: "filosofia",
+      chip: "Horizonte y objetivo",
+      keywords: ["horizonte", "objetivo de inversion", "horizonte temporal", "jubilacion", "por que inviertes", "cuanto llevas invirtiendo", "desde cuando inviertes"],
+      answer: "Llevo invirtiendo unos 3 años y tengo 29. Mi horizonte es siempre largo plazo: la idea es no dejar de invertir nunca, ni en las recesiones — de hecho, si el mercado baja, intento aportar más, no menos."
+    },
+    {
+      id: "liquidez",
+      group: "filosofia",
+      chip: "Cuánta liquidez tengo",
+      keywords: ["liquidez", "cash", "efectivo", "colchon", "cuanto dinero fuera", "porcentaje en liquidez"],
+      answer: "El objetivo es tener entre un 10-15% en liquidez, pero ahora mismo tengo casi todo en renta variable porque mi capital todavía es pequeño. Esa liquidez la iré construyendo con el tiempo."
+    },
+    {
+      id: "cripto",
+      group: "filosofia",
+      chip: "¿Y cripto?",
+      keywords: ["cripto", "criptomonedas", "bitcoin", "ethereum", "btc", "eth"],
+      answer: "De momento no invierto en cripto. Creo que lo más sensato para la mayoría es quedarse en fondos, y meterse en acciones individuales solo si de verdad te apasiona este mundo."
+    },
+    {
+      id: "distribucion",
+      group: "filosofia",
+      chip: "Reparto de mi cartera",
+      keywords: ["distribucion de cartera", "composicion de cartera", "que porcentaje tienes", "cuantos fondos tienes", "cuantas acciones tienes", "reparto de cartera"],
+      answer: "Reparto mi cartera aproximadamente en un 75% fondos y 15% acciones individuales (el resto es la liquidez que voy construyendo). Suelo tener unas 7 posiciones en acciones y entre 7 y 20 fondos."
+    },
+    {
+      id: "sectores",
+      group: "filosofia",
+      chip: "Sectores y países",
+      keywords: ["sector", "sectores", "geografia", "geografias", "paises", "zona geografica", "donde inviertes", "emergentes"],
+      answer: "No tengo un sector fijo, pero geográficamente diversifico entre EEUU, Europa, China y mercados emergentes."
+    },
+    {
+      id: "compra",
+      group: "filosofia",
+      chip: "Cuándo compro",
+      keywords: ["comprar", "criterios", "fundamentales", "per", "momentum", "dca", "aportaciones", "cuando compras", "de golpe"],
+      answer: "Miro fundamentales, PER, momentum y noticias antes de decidir. Cuando puedo, compro de golpe; pero cada mes hago aportaciones periódicas (DCA) con lo que voy ahorrando, así que en la práctica combino ambas cosas."
+    },
+    {
+      id: "venta",
+      group: "filosofia",
+      chip: "Cuándo vendo",
+      keywords: ["vender", "venta", "stop loss", "cuando vendes"],
+      answer: "Vendo cuando dejo de creer en una acción o encuentro una oportunidad mejor. No uso stop loss."
+    },
+    {
+      id: "riesgo",
+      group: "filosofia",
+      chip: "Riesgo y diversificación",
+      keywords: ["riesgo", "limite", "porcentaje maximo", "cuanto pones en una accion", "diversificacion", "diversificar", "cuanto arriesgas"],
+      answer: "Como norma, no pongo más de un 5% de la cartera en una sola acción — hasta un 10% si es una empresa que me encanta especialmente. La diversificación la hago sobre todo por geografía."
+    },
+    {
+      id: "rutina",
+      group: "filosofia",
+      chip: "Mi rutina diaria",
+      keywords: ["frecuencia", "cada cuanto", "rutina", "todos los dias", "diariamente", "cuanto miras"],
+      answer: "Miro la cartera y las noticias a diario. Dicho esto, si a ti esto te genera ansiedad o no te apasiona, mi recomendación sincera es la contraria: olvida la contraseña del banco y revisa cada varios meses. Mirar todos los días solo compensa si de verdad te gusta."
+    },
+    {
+      id: "consejo",
+      group: "filosofia",
+      chip: "Consejo para empezar",
+      keywords: ["error", "consejo", "empezar", "novato", "principiante", "recomendacion", "tips", "fomo"],
+      answer: "El error que más veo (y que yo evito ahora) es comprar cuando todo el mundo está comprando y todo está caro. Mi filosofía es siempre value: comprar barato, nunca por FOMO. Y si no sabes por dónde empezar: quédate en fondos, y métete en acciones individuales solo si de verdad te apasiona este mundo."
+    }
+  ];
+
+  var FALLBACK =
+    "Esta pregunta todavía no te la sé responder. Estamos trabajando en incorporar más respuestas al chat.";
+
+  var GREETING =
+    "Hola. Pregúntame qué uso para seguir los mercados o cómo invierto, y te respondo al momento. Elige un tema de arriba o escribe tu propia pregunta.";
+
+  // ---- Utilidades ---------------------------------------------------------
+
+  function normalize(str) {
+    return str
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .trim();
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function findAnswer(userText) {
+    var normalized = normalize(userText);
+    var bestScore = 0;
+    var bestFaq = null;
+
+    FAQS.forEach(function (faq) {
+      var score = 0;
+      faq.keywords.forEach(function (kw) {
+        if (normalized.indexOf(normalize(kw)) !== -1) {
+          score += kw.split(" ").length; // frases más largas pesan más
+        }
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestFaq = faq;
+      }
+    });
+
+    return bestFaq ? bestFaq.answer : FALLBACK;
+  }
+
+  // ---- Render UI ------------------------------------------------------
+
+  var chatLog = document.getElementById("chatLog");
+  var chipsHerramientas = document.getElementById("chipsHerramientas");
+  var chipsFilosofia = document.getElementById("chipsFilosofia");
+  var chatForm = document.getElementById("chatForm");
+  var chatInput = document.getElementById("chatInput");
+  var sendBtn = document.getElementById("sendBtn");
+
+  function addMessage(role, html) {
+    var msg = document.createElement("div");
+    msg.className = "msg " + role;
+    var bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.innerHTML = html;
+    msg.appendChild(bubble);
+    chatLog.appendChild(msg);
+    // La página fluye de forma natural (sin scroll interno anidado en el
+    // chat), así que llevamos la vista al mensaje nuevo desplazando la
+    // página entera — más robusto dentro de un iframe embebido.
+    msg.scrollIntoView({ behavior: "smooth", block: "end" });
+  }
+
+  function addExchange(questionText, answerHtml) {
+    if (!questionText || !questionText.trim()) return;
+    addMessage("user", escapeHtml(questionText));
+    setTimeout(function () {
+      addMessage("bot", answerHtml);
+    }, 260);
+  }
+
+  FAQS.forEach(function (faq) {
+    if (!faq.chip) return;
+    var chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "chip";
+    chip.textContent = faq.chip;
+    // Un botón siempre muestra la respuesta de SU PROPIA ficha directamente,
+    // en vez de volver a pasar el texto por el buscador de palabras clave
+    // (evita que un botón acabe mostrando la respuesta equivocada).
+    chip.addEventListener("click", function () {
+      addExchange(faq.chip, faq.answer);
+    });
+    (faq.group === "filosofia" ? chipsFilosofia : chipsHerramientas).appendChild(chip);
+  });
+
+  chatForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var text = chatInput.value;
+    if (!text.trim()) return;
+    chatInput.value = "";
+    sendBtn.disabled = true;
+    addExchange(text, findAnswer(text));
+  });
+
+  chatInput.addEventListener("input", function () {
+    sendBtn.disabled = chatInput.value.trim().length === 0;
+  });
+
+  addMessage("bot", GREETING);
+})();
+</script>
+</body>
+</html>
